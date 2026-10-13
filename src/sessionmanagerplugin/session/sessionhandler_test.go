@@ -103,6 +103,29 @@ func TestOpenDataChannelWithClientConfigureSkipped(t *testing.T) {
 	assert.Nil(t, sessionMock.Signer) // Should be nil because client configuration is skipped
 }
 
+func TestOpenDataChannelReturnsErrorWhenAllRetriesFail(t *testing.T) {
+	mockDataChannel = &dataChannelMock.IDataChannel{}
+	mockWsChannel = &wsChannelMock.IWebSocketChannel{}
+
+	os.Setenv("SSM_PLUGIN_SKIP_CLIENT_CONFIGURE", "true")
+	defer os.Unsetenv("SSM_PLUGIN_SKIP_CLIENT_CONFIGURE")
+
+	sessionMock := &Session{
+		StreamUrl: "wss://ssmmessages.us-east-1.amazonaws.com/v1/data-channel/test-session?role=publish_subscribe",
+	}
+	sessionMock.DataChannel = mockDataChannel
+	SetupMockActions()
+	// Simulate an authorization failure on the websocket dial that persists across all retries
+	authErr := fmt.Errorf("Connection failed: 403 Forbidden.")
+	mockDataChannel.On("Open", mock.Anything).Return(authErr)
+	mockDataChannel.On("Reconnect", mock.Anything).Return(authErr)
+
+	err := sessionMock.OpenDataChannel(logger)
+	// The error must be returned so Execute does not block waiting for a session type that will never be set
+	assert.Equal(t, authErr, err)
+	mockDataChannel.AssertNotCalled(t, "ResendStreamDataMessageScheduler", mock.Anything)
+}
+
 func TestOpenDataChannelWithPresignedURL(t *testing.T) {
 	mockDataChannel = &dataChannelMock.IDataChannel{}
 	mockWsChannel = &wsChannelMock.IWebSocketChannel{}

@@ -234,7 +234,7 @@ func ValidateInputAndStartSession(args []string, out io.Writer) {
 
 	if err = startSession(&session, log); err != nil {
 		log.Errorf("Cannot perform start session: %v", err)
-		fmt.Fprintf(out, "Cannot perform start session: %v\n", err)
+		fmt.Fprintf(out, "Unable to establish session connection: %v\n", err)
 		return
 	}
 }
