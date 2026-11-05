@@ -61,6 +61,7 @@ type MuxPortForwarding struct {
 	session        session.Session
 	muxClient      *MuxClient
 	mgsConn        *MgsConn
+	streamLock     sync.RWMutex
 }
 
 func (c *MgsConn) close() {
@@ -75,16 +76,22 @@ func (c *MuxClient) close() {
 
 // IsStreamNotSet checks if stream is not set
 func (p *MuxPortForwarding) IsStreamNotSet() (status bool) {
-	return p.muxClient.conn == nil
+	p.streamLock.RLock()
+	defer p.streamLock.RUnlock()
+	return p.muxClient == nil || p.muxClient.conn == nil || p.mgsConn == nil || p.mgsConn.conn == nil
 }
 
 // Stop closes all open stream
 func (p *MuxPortForwarding) Stop() {
-	if p.mgsConn != nil {
-		p.mgsConn.close()
+	p.streamLock.RLock()
+	mgsConn, muxClient := p.mgsConn, p.muxClient
+	p.streamLock.RUnlock()
+
+	if mgsConn != nil {
+		mgsConn.close()
 	}
-	if p.muxClient != nil {
-		p.muxClient.close()
+	if muxClient != nil {
+		muxClient.close()
 	}
 	p.cleanUp()
 	os.Exit(0)
@@ -123,7 +130,13 @@ func (p *MuxPortForwarding) ReadStream(log log.T) (err error) {
 func (p *MuxPortForwarding) WriteStream(outputMessage message.ClientMessage) error {
 	switch message.PayloadType(outputMessage.PayloadType) {
 	case message.Output:
-		_, err := p.mgsConn.conn.Write(outputMessage.Payload)
+		p.streamLock.RLock()
+		mgsConn := p.mgsConn
+		p.streamLock.RUnlock()
+		if mgsConn == nil || mgsConn.conn == nil {
+			return fmt.Errorf("mux stream is not ready for session %s", p.sessionId)
+		}
+		_, err := mgsConn.conn.Write(outputMessage.Payload)
 		return err
 	case message.Flag:
 		var flag message.PayloadTypeFlag
@@ -157,7 +170,9 @@ func (p *MuxPortForwarding) initialize(log log.T, agentVersion string) (err erro
 		if conn, err := listener.Accept(); err != nil {
 			return err
 		} else {
+			p.streamLock.Lock()
 			p.mgsConn = &MgsConn{listener, conn}
+			p.streamLock.Unlock()
 		}
 		return nil
 	})
@@ -175,7 +190,9 @@ func (p *MuxPortForwarding) initialize(log log.T, agentVersion string) (err erro
 			if muxSession, err := smux.Client(muxConn, smuxConfig); err != nil {
 				return err
 			} else {
+				p.streamLock.Lock()
 				p.muxClient = &MuxClient{muxConn, muxSession}
+				p.streamLock.Unlock()
 			}
 		}
 		return nil

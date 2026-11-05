@@ -90,6 +90,28 @@ func TestWriteStream(t *testing.T) {
 }
 
 // Test handleDataTransfer
+func TestIsStreamNotSetBeforeStreamsInitialized(t *testing.T) {
+	in, out := net.Pipe()
+	defer in.Close()
+	defer out.Close()
+
+	assert.True(t, (&MuxPortForwarding{}).IsStreamNotSet())
+	assert.True(t, (&MuxPortForwarding{muxClient: &MuxClient{in, nil}}).IsStreamNotSet())
+	assert.True(t, (&MuxPortForwarding{mgsConn: &MgsConn{nil, out}}).IsStreamNotSet())
+	assert.False(t, (&MuxPortForwarding{muxClient: &MuxClient{in, nil}, mgsConn: &MgsConn{nil, out}}).IsStreamNotSet())
+}
+
+func TestWriteStreamBeforeStreamsInitialized(t *testing.T) {
+	portSession := &MuxPortForwarding{sessionId: "sessionId"}
+	outputMessage := message.ClientMessage{
+		PayloadType: uint32(message.Output),
+		Payload:     []byte("testing"),
+	}
+
+	err := portSession.WriteStream(outputMessage)
+	assert.NotNil(t, err)
+}
+
 func TestHandleDataTransferSrcToDst(t *testing.T) {
 	msg := make([]byte, 20)
 	out, in := net.Pipe()
