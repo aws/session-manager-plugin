@@ -1005,6 +1005,31 @@ func TestSerializeAndDeserializeClientMessage(t *testing.T) {
 	assert.True(t, reflect.DeepEqual(payload, deserializedClientMessage.Payload))
 }
 
+func TestDeserializeClientMessageWithInvalidHeaderLength(t *testing.T) {
+	u, _ := uuid.Parse(messageId)
+	clientMessage := ClientMessage{
+		MessageType:    messageType,
+		SchemaVersion:  schemaVersion,
+		CreatedDate:    createdDate,
+		SequenceNumber: 1,
+		MessageId:      u,
+		Payload:        payload,
+	}
+	serializedBytes, err := clientMessage.SerializeClientMessage(log.NewMockLog())
+	assert.Nil(t, err)
+
+	for _, headerLength := range []uint32{uint32(len(serializedBytes)), 0xFFFFFFFF} {
+		err = putUInteger(log.NewMockLog(), serializedBytes, ClientMessage_HLOffset, headerLength)
+		assert.Nil(t, err)
+
+		deserializedClientMessage := &ClientMessage{}
+		assert.NotPanics(t, func() {
+			err = deserializedClientMessage.DeserializeClientMessage(log.NewMockLog(), serializedBytes)
+		})
+		assert.NotNil(t, err)
+	}
+}
+
 func TestSerializeMessagePayloadNegative(t *testing.T) {
 	var functionEx = func() {}
 	_, err := SerializeClientMessagePayload(mockLogger, functionEx)

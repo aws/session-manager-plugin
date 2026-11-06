@@ -78,12 +78,17 @@ func (clientMessage *ClientMessage) DeserializeClientMessage(log log.T, input []
 
 	headerLength, herr := getUInteger(log, input, ClientMessage_HLOffset)
 	if herr != nil {
-		log.Errorf("Could not deserialize field HeaderLength with error: %v", err)
-		return err
+		log.Errorf("Could not deserialize field HeaderLength with error: %v", herr)
+		return herr
 	}
 
 	clientMessage.HeaderLength = headerLength
-	clientMessage.Payload = input[headerLength+ClientMessage_PayloadLengthLength:]
+	payloadOffset := uint64(headerLength) + ClientMessage_PayloadLengthLength
+	if payloadOffset > uint64(len(input)) {
+		log.Errorf("Could not deserialize field Payload: header length %d exceeds message length %d", headerLength, len(input))
+		return errors.New("Header length is bigger than the byte array.")
+	}
+	clientMessage.Payload = input[payloadOffset:]
 
 	return err
 }

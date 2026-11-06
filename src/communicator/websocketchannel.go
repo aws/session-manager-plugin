@@ -211,7 +211,9 @@ func (webSocketChannel *WebSocketChannel) Close(log log.T) error {
 // Open upgrades the http connection to a websocket connection.
 func (webSocketChannel *WebSocketChannel) Open(log log.T) error {
 	// initialize the write mutex
-	webSocketChannel.writeLock = &sync.Mutex{}
+	if webSocketChannel.writeLock == nil {
+		webSocketChannel.writeLock = &sync.Mutex{}
+	}
 	presigned, err := IsPresignedURL(webSocketChannel.Url)
 	if err != nil {
 		return err
@@ -230,7 +232,9 @@ func (webSocketChannel *WebSocketChannel) Open(log log.T) error {
 		log.Errorf("Failed to open WebSocket connection: %v", err)
 		return err
 	}
+	webSocketChannel.writeLock.Lock()
 	webSocketChannel.Connection = ws
+	webSocketChannel.writeLock.Unlock()
 	webSocketChannel.IsOpen = true
 	webSocketChannel.StartPings(log, config.PingTimeInterval)
 
