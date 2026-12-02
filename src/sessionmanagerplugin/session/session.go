@@ -92,6 +92,11 @@ type Session struct {
 	Region                string
 	Signer                *v4.Signer
 	Credentials           aws.Credentials
+	requestedSession      requestedSession
+}
+
+var terminateRejectedSession = func(session *Session, log log.T) error {
+	return session.TerminateSession(log)
 }
 
 // startSession create the datachannel for session
@@ -145,6 +150,7 @@ func ValidateInputAndStartSession(args []string, out io.Writer) {
 		profile            string
 		ssmEndpoint        string
 		target             string
+		requested          requestedSession
 	)
 	log := log.Logger(true, "session-manager-plugin")
 	uuid.SwitchFormat(uuid.CleanHyphen)
@@ -189,6 +195,7 @@ func ValidateInputAndStartSession(args []string, out io.Writer) {
 			startSessionRequest := make(map[string]interface{})
 			json.Unmarshal([]byte(args[5]), &startSessionRequest)
 			target = startSessionRequest["Target"].(string)
+			requested = parseRequestedSession(args[5])
 		case 6:
 			ssmEndpoint = args[6]
 		}
@@ -218,6 +225,7 @@ func ValidateInputAndStartSession(args []string, out io.Writer) {
 		session.Endpoint = ssmEndpoint
 		session.ClientId = clientId
 		session.TargetId = target
+		session.requestedSession = requested
 		session.Region = region
 		session.DataChannel = &datachannel.DataChannel{}
 
@@ -391,6 +399,13 @@ func (s *Session) Execute(log log.T) (err error) {
 	} else {
 		s.SessionType = s.DataChannel.GetSessionType()
 		s.SessionProperties = s.DataChannel.GetSessionProperties()
+		if err = validateNodeSession(s.requestedSession, s.SessionType, s.SessionProperties); err != nil {
+			log.Errorf("Rejecting session %s: %v", s.SessionId, err)
+			if terminateErr := terminateRejectedSession(s, log); terminateErr != nil {
+				log.Errorf("Unable to terminate rejected session %s: %v", s.SessionId, terminateErr)
+			}
+			return fmt.Errorf("session rejected: %v", err)
+		}
 		if err = setSessionHandlersWithSessionType(s, log); err != nil {
 			log.Errorf("Session ending with error: %v", err)
 			return
