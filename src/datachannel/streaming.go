@@ -281,8 +281,9 @@ func (dataChannel *DataChannel) SendInputDataMessage(
 
 	messageId := uuid.NewV4()
 
-	// today 'enter' is taken as 'next line' in winpty shell. so hardcoding 'next line' byte to actual 'enter' byte
-	if bytes.Equal(inputData, []byte{10}) {
+	// 'enter' is taken as 'next line' in winpty shell, so shell sessions send the 'enter' byte.
+	// Port sessions carry raw bytes and are left unchanged.
+	if dataChannel.sessionType != config.PortPluginName && bytes.Equal(inputData, []byte{10}) {
 		inputData = []byte{13}
 	}
 

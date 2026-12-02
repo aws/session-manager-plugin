@@ -166,6 +166,36 @@ func TestSendInputDataMessage(t *testing.T) {
 	mockWsChannel.AssertExpectations(t)
 }
 
+func TestSendInputDataMessageSingleNewlineByte(t *testing.T) {
+	tests := []struct {
+		name        string
+		sessionType string
+		want        []byte
+	}{
+		{"newline byte in shell session", config.ShellPluginName, []byte{13}},
+		{"newline byte in port session", config.PortPluginName, []byte{10}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			dataChannel := getDataChannel()
+			dataChannel.sessionType = tc.sessionType
+			var sent []byte
+			orig := SendMessageCall
+			t.Cleanup(func() { SendMessageCall = orig })
+			SendMessageCall = func(log log.T, dc *DataChannel, input []byte, inputType int) error {
+				sent = input
+				return nil
+			}
+
+			assert.Nil(t, dataChannel.SendInputDataMessage(mockLogger, message.Output, []byte{10}))
+
+			clientMessage := &message.ClientMessage{}
+			assert.Nil(t, clientMessage.DeserializeClientMessage(mockLogger, sent))
+			assert.Equal(t, tc.want, clientMessage.Payload)
+		})
+	}
+}
+
 func TestProcessAcknowledgedMessage(t *testing.T) {
 	dataChannel := getDataChannel()
 	dataChannel.AddDataToOutgoingMessageBuffer(streamingMessages[0])
