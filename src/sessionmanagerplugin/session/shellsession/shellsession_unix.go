@@ -41,7 +41,13 @@ func getState(state *bytes.Buffer) error {
 	cmd := exec.Command("stty", "-g")
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = state
-	return cmd.Run()
+	err := cmd.Run()
+	// stty -g ends its output with a newline, which stty rejects when the
+	// saved state is passed back, so the terminal would never be restored.
+	trimmed := bytes.TrimSpace(state.Bytes())
+	state.Reset()
+	state.Write(trimmed)
+	return err
 }
 
 // setState sets the new settings to terminal
