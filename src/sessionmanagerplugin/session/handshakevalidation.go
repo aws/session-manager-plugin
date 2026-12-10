@@ -27,6 +27,7 @@ const (
 	localPortForwardingType = "LocalPortForwarding"
 	unixConnectionType      = "unix"
 
+	defaultLocalPortNumber       = "0"
 	localPortNumberParameter     = "localPortNumber"
 	localUnixSocketParameter     = "localUnixSocket"
 	localConnectionTypeParameter = "localConnectionType"
@@ -138,7 +139,7 @@ func validateNodeSession(request requestedSession, sessionType string, sessionPr
 		return nil
 	}
 
-	requestedPort, hasPort := request.parameter(localPortNumberParameter)
+	requestedPort, _ := request.parameter(localPortNumberParameter)
 	requestedSocket, hasSocket := request.parameter(localUnixSocketParameter)
 	if requestedConnectionType, ok := request.parameter(localConnectionTypeParameter); ok {
 		expectUnix = requestedConnectionType == unixConnectionType
@@ -155,11 +156,21 @@ func validateNodeSession(request requestedSession, sessionType string, sessionPr
 		}
 		return nil
 	}
-	if hasPort && strings.TrimSpace(properties.LocalPortNumber) != requestedPort {
+	// When the request doesn't set localPortNumber, the documents use their default "0", so a genuine agent
+	// reports "0" or nothing and the plugin listens on a random free port.
+	if localPortOrDefault(properties.LocalPortNumber) != localPortOrDefault(requestedPort) {
 		return fmt.Errorf("the managed node requested local port %q, but %s is %q",
-			properties.LocalPortNumber, localPortNumberParameter, requestedPort)
+			properties.LocalPortNumber, localPortNumberParameter, localPortOrDefault(requestedPort))
 	}
 	return nil
+}
+
+// localPortOrDefault returns the port, or "0" (a random free port, the documents' default) when it's empty.
+func localPortOrDefault(port string) string {
+	if port = strings.TrimSpace(port); port == "" {
+		return defaultLocalPortNumber
+	}
+	return port
 }
 
 func listenerKind(unix bool) string {

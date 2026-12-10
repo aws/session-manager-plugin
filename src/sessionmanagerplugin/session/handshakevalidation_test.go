@@ -78,6 +78,12 @@ func TestValidateNodeSession(t *testing.T) {
 			` "Parameters": {"portNumber": ["80"], "localPortNumber": ["15432"]}}`, "Port", listenOnPort("15432"), ""},
 		{"port forwarding without local port", `{"Target": "i-1", "DocumentName": "AWS-StartPortForwardingSession",` +
 			` "Parameters": {"portNumber": ["80"]}}`, "Port", listenOnPort("0"), ""},
+		{"port forwarding without local port answered with empty port", `{"Target": "i-1",` +
+			` "DocumentName": "AWS-StartPortForwardingSession", "Parameters": {"portNumber": ["80"]}}`, "Port",
+			listenOnPort(""), ""},
+		{"port forwarding with requested port 0 answered with empty port", `{"Target": "i-1",` +
+			` "DocumentName": "AWS-StartPortForwardingSession", "Parameters": {"portNumber": ["80"], "localPortNumber": ["0"]}}`,
+			"Port", listenOnPort(""), ""},
 		{"port forwarding by document ARN", `{"Target": "i-1",` +
 			` "DocumentName": "arn:aws:ssm:us-east-1::document/AWS-StartPortForwardingSessionToRemoteHost",` +
 			` "Parameters": {"host": ["db.example.com"], "localPortNumber": ["15432"]}}`, "Port", listenOnPort("15432"), ""},
@@ -120,6 +126,12 @@ func TestValidateNodeSession(t *testing.T) {
 		{"different local port", `{"Target": "i-1", "DocumentName": "AWS-StartPortForwardingSession",` +
 			` "Parameters": {"portNumber": ["6379"], "localPortNumber": ["15432"]}}`, "Port", listenOnPort("6379"),
 			`local port "6379"`},
+		{"node picks local port when none requested", `{"Target": "i-1", "DocumentName": "AWS-StartPortForwardingSession",` +
+			` "Parameters": {"portNumber": ["5432"]}}`, "Port", listenOnPort("5432"),
+			`local port "5432", but localPortNumber is "0"`},
+		{"node picks local port when none requested to remote host", `{"Target": "i-1",` +
+			` "DocumentName": "AWS-StartPortForwardingSessionToRemoteHost", "Parameters": {"host": ["db.example.com"]}}`,
+			"Port", listenOnPort("5432"), `local port "5432", but localPortNumber is "0"`},
 		{"socket instead of port", `{"Target": "i-1", "DocumentName": "AWS-StartPortForwardingSession",` +
 			` "Parameters": {"portNumber": ["80"]}}`, "Port", listenOnSocket("/tmp/x.sock"),
 			"requested a Unix socket listener"},
