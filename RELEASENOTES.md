@@ -1,5 +1,14 @@
 Latest
 ================
+- Validate the session type and local listener from the managed node against the session request
+- Keep newline bytes unchanged in port sessions
+- Fix port forwarding sessions hanging before streams are ready
+- Handle malformed client messages and websocket reconnects safely
+- Report data channel connection failures instead of hanging
+- Update Go version to 1.26 in Dockerfile
+
+1.2.896.0
+================
 - Revert "Session failure reason check and avoid hanging session"
   		  
 1.2.889.0
