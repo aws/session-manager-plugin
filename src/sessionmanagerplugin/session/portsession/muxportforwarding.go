@@ -75,7 +75,7 @@ func (c *MuxClient) close() {
 
 // IsStreamNotSet checks if stream is not set
 func (p *MuxPortForwarding) IsStreamNotSet() (status bool) {
-	return p.muxClient.conn == nil
+	return p.muxClient == nil || p.muxClient.conn == nil
 }
 
 // Stop closes all open stream

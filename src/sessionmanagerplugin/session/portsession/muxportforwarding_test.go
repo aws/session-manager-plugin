@@ -25,6 +25,11 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// The message handler can run before SetSessionHandlers creates the mux client.
+func TestIsStreamNotSetBeforeMuxClientExists(t *testing.T) {
+	assert.True(t, (&MuxPortForwarding{}).IsStreamNotSet())
+}
+
 // test readStream
 func TestReadStream(t *testing.T) {
 	out, in := net.Pipe()
