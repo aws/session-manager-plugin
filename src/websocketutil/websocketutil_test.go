@@ -21,7 +21,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/assert"
 )
@@ -48,7 +48,7 @@ func TestWebsocketUtilOpenCloseConnection(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 	var ws = NewWebsocketUtil(log, nil)
 	conn, _ := ws.OpenConnection(u.String(), nil)
 	assert.NotNil(t, conn, "Open connection failed.")
@@ -61,7 +61,7 @@ func TestWebsocketUtilOpenCloseConnectionWithHeader(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 	var ws = NewWebsocketUtil(log, nil)
 	conn, _ := ws.OpenConnection(u.String(), http.Header{})
 	assert.NotNil(t, conn, "Open connection failed.")
@@ -74,7 +74,7 @@ func TestWebsocketUtilOpenConnectionInvalidUrl(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 	var ws = NewWebsocketUtil(log, nil)
 	conn, _ := ws.OpenConnection("InvalidUrl", http.Header{})
 	assert.Nil(t, conn, "Open connection failed.")
@@ -87,7 +87,7 @@ func TestSendMessage(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 	var ws = NewWebsocketUtil(log, nil)
 	conn, _ := ws.OpenConnection(u.String(), http.Header{})
 	assert.NotNil(t, conn, "Open connection failed.")

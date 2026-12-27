@@ -19,14 +19,14 @@ import (
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/session-manager-plugin/src/communicator/mocks"
 	"github.com/aws/session-manager-plugin/src/datachannel"
-	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/aws/session-manager-plugin/src/message"
 	"github.com/aws/session-manager-plugin/src/sessionmanagerplugin/session"
 )
 
 var (
 	agentVersion         = "2.3.750.0"
-	mockLog              = log.NewMockLog()
+	mockLog              = logMocks.NewMockLog()
 	mockWebSocketChannel = mocks.IWebSocketChannel{}
 	outputMessage        = message.ClientMessage{
 		PayloadType:   uint32(message.Output),

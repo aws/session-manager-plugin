@@ -20,6 +20,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/aws/session-manager-plugin/src/sessionmanagerplugin/session"
 
 	"github.com/stretchr/testify/assert"
@@ -149,7 +150,7 @@ func TestStartSessionCommand_validateStartSessionInputWithInvalidParameters(t *t
 func TestStartSessionCommand_getStartSessionParams(t *testing.T) {
 	parameters, _ := getCommandParameter()
 	command := &StartSessionCommand{}
-	log := log.NewMockLog()
+	log := logMocks.NewMockLog()
 	startSession = func(s *StartSessionCommand, input *ssm.StartSessionInput) (*ssm.StartSessionOutput, error) {
 		return startSessionOutput, nil
 	}
@@ -164,7 +165,7 @@ func TestStartSessionCommand_getStartSessionParams(t *testing.T) {
 func TestStartSessionCommand_getStartSessionParamsWithStartSessionFailure(t *testing.T) {
 	parameters, _ := getCommandParameter()
 	command := &StartSessionCommand{}
-	log := log.NewMockLog()
+	log := logMocks.NewMockLog()
 	startSession = func(s *StartSessionCommand, input *ssm.StartSessionInput) (*ssm.StartSessionOutput, error) {
 		return nil, fmt.Errorf("SendStartSession Failure")
 	}
@@ -180,7 +181,7 @@ func TestStartSessionCommand_getStartSessionParamsWithStartSessionFailure(t *tes
 func TestStartSessionCommand_getStartSessionParamsWithNilOutput(t *testing.T) {
 	parameters, _ := getCommandParameter()
 	command := &StartSessionCommand{}
-	log := log.NewMockLog()
+	log := logMocks.NewMockLog()
 	output := &ssm.StartSessionOutput{}
 	startSession = func(s *StartSessionCommand, input *ssm.StartSessionInput) (*ssm.StartSessionOutput, error) {
 		return output, nil
