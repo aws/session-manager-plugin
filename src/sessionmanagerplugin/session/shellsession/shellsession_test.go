@@ -28,6 +28,7 @@ import (
 	"github.com/aws/session-manager-plugin/src/datachannel"
 	dataChannelMock "github.com/aws/session-manager-plugin/src/datachannel/mocks"
 	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/aws/session-manager-plugin/src/message"
 	"github.com/aws/session-manager-plugin/src/sessionmanagerplugin/session"
 	"github.com/aws/session-manager-plugin/src/sessionmanagerplugin/session/sessionutil"
@@ -37,7 +38,7 @@ import (
 
 var (
 	expectedSequenceNumber = int64(0)
-	logger                 = log.NewMockLog()
+	logger                 = logMocks.NewMockLog()
 	clientId               = "clientId"
 	sessionId              = "sessionId"
 	instanceId             = "instanceId"

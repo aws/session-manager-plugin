@@ -25,12 +25,13 @@ import (
 	wsChannelMock "github.com/aws/session-manager-plugin/src/communicator/mocks"
 	dataChannelMock "github.com/aws/session-manager-plugin/src/datachannel/mocks"
 	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
 
 var (
-	logger          = log.NewMockLog()
+	logger          = logMocks.NewMockLog()
 	mockDataChannel = &dataChannelMock.IDataChannel{}
 	mockWsChannel   = &wsChannelMock.IWebSocketChannel{}
 )

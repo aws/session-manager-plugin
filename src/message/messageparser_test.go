@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/twinj/uuid"
 )
@@ -51,7 +51,7 @@ func get16ByteBuffer() []byte {
 }
 
 var (
-	mockLogger                 = log.NewMockLog()
+	mockLogger                 = logMocks.NewMockLog()
 	defaultByteBufferGenerator = get8ByteBuffer
 	messageId                  = "dd01e56b-ff48-483e-a508-b5f073f31b16"
 	messageType                = InputStreamMessage
@@ -885,10 +885,10 @@ func TestPutUuid(t *testing.T) {
 
 func TestPutGetString(t *testing.T) {
 	input := []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x01}
-	err1 := putString(log.NewMockLog(), input, 1, 8, "hello")
+	err1 := putString(logMocks.NewMockLog(), input, 1, 8, "hello")
 	assert.Nil(t, err1)
 
-	result, err := getString(log.NewMockLog(), input, 1, 8)
+	result, err := getString(logMocks.NewMockLog(), input, 1, 8)
 	assert.Nil(t, err)
 	assert.Equal(t, "hello", result)
 
@@ -896,18 +896,18 @@ func TestPutGetString(t *testing.T) {
 
 func TestPutGetInteger(t *testing.T) {
 	input := []byte{0x00, 0x00, 0x00, 0x00, 0xFF, 0x00}
-	err := putInteger(log.NewMockLog(), input, 1, 256)
+	err := putInteger(logMocks.NewMockLog(), input, 1, 256)
 	assert.Nil(t, err)
 	assert.Equal(t, byte(0x00), input[1])
 	assert.Equal(t, byte(0x00), input[2])
 	assert.Equal(t, byte(0x01), input[3])
 	assert.Equal(t, byte(0x00), input[4])
 
-	result, err2 := getInteger(log.NewMockLog(), input, 1)
+	result, err2 := getInteger(logMocks.NewMockLog(), input, 1)
 	assert.Nil(t, err2)
 	assert.Equal(t, int32(256), result)
 
-	result2, err3 := getInteger(log.NewMockLog(), input, 2)
+	result2, err3 := getInteger(logMocks.NewMockLog(), input, 2)
 	assert.Equal(t, int32(65536), result2)
 	assert.Nil(t, err3)
 
@@ -918,7 +918,7 @@ func TestPutGetInteger(t *testing.T) {
 
 func TestPutGetLong(t *testing.T) {
 	input := []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00}
-	err := putLong(log.NewMockLog(), input, 1, 4294967296) // 2 to the 32 + 1
+	err := putLong(logMocks.NewMockLog(), input, 1, 4294967296) // 2 to the 32 + 1
 	assert.Nil(t, err)
 	assert.Equal(t, byte(0x00), input[1])
 	assert.Equal(t, byte(0x00), input[2])
@@ -929,14 +929,14 @@ func TestPutGetLong(t *testing.T) {
 	assert.Equal(t, byte(0x00), input[7])
 	assert.Equal(t, byte(0x00), input[8])
 
-	testLong, err2 := getLong(log.NewMockLog(), input, 1)
+	testLong, err2 := getLong(logMocks.NewMockLog(), input, 1)
 	assert.Nil(t, err2)
 	assert.Equal(t, int64(4294967296), testLong)
 }
 
 func TestGetBytesFromInteger(t *testing.T) {
 	input := int32(256)
-	result, err := integerToBytes(log.NewMockLog(), input)
+	result, err := integerToBytes(logMocks.NewMockLog(), input)
 	assert.Nil(t, err)
 	assert.Equal(t, byte(0x00), result[0])
 	assert.Equal(t, byte(0x00), result[1])
@@ -959,33 +959,33 @@ func TestSerializeAndDeserializeClientMessage(t *testing.T) {
 	}
 
 	// Test SerializeClientMessage
-	serializedBytes, err := clientMessage.SerializeClientMessage(log.NewMockLog())
+	serializedBytes, err := clientMessage.SerializeClientMessage(logMocks.NewMockLog())
 	assert.Nil(t, err, "Error serializing message")
 
 	seralizedMessageType := strings.TrimRight(string(serializedBytes[ClientMessage_MessageTypeOffset:ClientMessage_MessageTypeOffset+ClientMessage_MessageTypeLength-1]), " ")
 	assert.Equal(t, seralizedMessageType, messageType)
 
-	serializedVersion, err := getUInteger(log.NewMockLog(), serializedBytes, ClientMessage_SchemaVersionOffset)
+	serializedVersion, err := getUInteger(logMocks.NewMockLog(), serializedBytes, ClientMessage_SchemaVersionOffset)
 	assert.Nil(t, err)
 	assert.Equal(t, serializedVersion, schemaVersion)
 
-	serializedCD, err := getULong(log.NewMockLog(), serializedBytes, ClientMessage_CreatedDateOffset)
+	serializedCD, err := getULong(logMocks.NewMockLog(), serializedBytes, ClientMessage_CreatedDateOffset)
 	assert.Nil(t, err)
 	assert.Equal(t, serializedCD, createdDate)
 
-	serializedSequence, err := getLong(log.NewMockLog(), serializedBytes, ClientMessage_SequenceNumberOffset)
+	serializedSequence, err := getLong(logMocks.NewMockLog(), serializedBytes, ClientMessage_SequenceNumberOffset)
 	assert.Nil(t, err)
 	assert.Equal(t, serializedSequence, int64(1))
 
-	serializedFlags, err := getULong(log.NewMockLog(), serializedBytes, ClientMessage_FlagsOffset)
+	serializedFlags, err := getULong(logMocks.NewMockLog(), serializedBytes, ClientMessage_FlagsOffset)
 	assert.Nil(t, err)
 	assert.Equal(t, serializedFlags, uint64(2))
 
-	seralizedMessageId, err := getUuid(log.NewMockLog(), serializedBytes, ClientMessage_MessageIdOffset)
+	seralizedMessageId, err := getUuid(logMocks.NewMockLog(), serializedBytes, ClientMessage_MessageIdOffset)
 	assert.Nil(t, err)
 	assert.Equal(t, seralizedMessageId.String(), messageId)
 
-	serializedDigest, err := getBytes(log.NewMockLog(), serializedBytes, ClientMessage_PayloadDigestOffset, ClientMessage_PayloadDigestLength)
+	serializedDigest, err := getBytes(logMocks.NewMockLog(), serializedBytes, ClientMessage_PayloadDigestOffset, ClientMessage_PayloadDigestLength)
 	assert.Nil(t, err)
 	hasher := sha256.New()
 	hasher.Write(clientMessage.Payload)
@@ -994,7 +994,7 @@ func TestSerializeAndDeserializeClientMessage(t *testing.T) {
 
 	//Test DeserializeClientMessage
 	deserializedClientMessage := &ClientMessage{}
-	err = deserializedClientMessage.DeserializeClientMessage(log.NewMockLog(), serializedBytes)
+	err = deserializedClientMessage.DeserializeClientMessage(logMocks.NewMockLog(), serializedBytes)
 	assert.Nil(t, err)
 	assert.Equal(t, messageType, deserializedClientMessage.MessageType)
 	assert.Equal(t, schemaVersion, deserializedClientMessage.SchemaVersion)
@@ -1015,16 +1015,16 @@ func TestDeserializeClientMessageWithInvalidHeaderLength(t *testing.T) {
 		MessageId:      u,
 		Payload:        payload,
 	}
-	serializedBytes, err := clientMessage.SerializeClientMessage(log.NewMockLog())
+	serializedBytes, err := clientMessage.SerializeClientMessage(logMocks.NewMockLog())
 	assert.Nil(t, err)
 
 	for _, headerLength := range []uint32{uint32(len(serializedBytes)), 0xFFFFFFFF} {
-		err = putUInteger(log.NewMockLog(), serializedBytes, ClientMessage_HLOffset, headerLength)
+		err = putUInteger(logMocks.NewMockLog(), serializedBytes, ClientMessage_HLOffset, headerLength)
 		assert.Nil(t, err)
 
 		deserializedClientMessage := &ClientMessage{}
 		assert.NotPanics(t, func() {
-			err = deserializedClientMessage.DeserializeClientMessage(log.NewMockLog(), serializedBytes)
+			err = deserializedClientMessage.DeserializeClientMessage(logMocks.NewMockLog(), serializedBytes)
 		})
 		assert.NotNil(t, err)
 	}
@@ -1044,11 +1044,11 @@ func TestSerializeAndDeserializeClientMessageWithAcknowledgeContent(t *testing.T
 		IsSequentialMessage: true,
 	}
 
-	serializedClientMsg, err := SerializeClientMessageWithAcknowledgeContent(log.NewMockLog(), acknowledgeContent)
+	serializedClientMsg, err := SerializeClientMessageWithAcknowledgeContent(logMocks.NewMockLog(), acknowledgeContent)
 	deserializedClientMsg := &ClientMessage{}
-	err = deserializedClientMsg.DeserializeClientMessage(log.NewMockLog(), serializedClientMsg)
+	err = deserializedClientMsg.DeserializeClientMessage(logMocks.NewMockLog(), serializedClientMsg)
 	assert.Nil(t, err)
-	deserializedAcknowledgeContent, err := deserializedClientMsg.DeserializeDataStreamAcknowledgeContent(log.NewMockLog())
+	deserializedAcknowledgeContent, err := deserializedClientMsg.DeserializeDataStreamAcknowledgeContent(logMocks.NewMockLog())
 
 	assert.Nil(t, err)
 	assert.Equal(t, messageType, deserializedAcknowledgeContent.MessageType)
@@ -1079,7 +1079,7 @@ func TestDeserializeAgentMessageWithChannelClosed(t *testing.T) {
 		Payload:        channelClosedJson,
 	}
 
-	deserializedChannelClosed, err := agentMessage.DeserializeChannelClosedMessage(log.NewMockLog())
+	deserializedChannelClosed, err := agentMessage.DeserializeChannelClosedMessage(logMocks.NewMockLog())
 
 	assert.Nil(t, err)
 	assert.Equal(t, ChannelClosedMessage, deserializedChannelClosed.MessageType)

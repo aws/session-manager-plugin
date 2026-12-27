@@ -18,7 +18,7 @@ import (
 	"testing"
 
 	"github.com/aws/session-manager-plugin/src/config"
-	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -27,7 +27,7 @@ type Comparison struct {
 	supportedVersion string
 }
 
-var mockLog = log.NewMockLog()
+var mockLog = logMocks.NewMockLog()
 
 func TestDoesAgentSupportTCPMultiplexing(t *testing.T) {
 	// Test exact version of feature; TCPMultiplexingSupported after 3.0.196.0
@@ -115,17 +115,17 @@ func TestIsAgentVersionGreaterThanSupportedVersionWithNormalInputs(t *testing.T)
 func TestIsAgentVersionGreaterThanSupportedVersionEdgeCases(t *testing.T) {
 	// Test non-numeric strings
 	t.Run("Non-numeric strings", func(t *testing.T) {
-		errorLog := log.NewMockLog()
+		errorLog := logMocks.NewMockLog()
 		notNumberCase := Comparison{"randomString", "randomString"}
 		assert.False(t, isAgentVersionGreaterThanSupportedVersion(errorLog, notNumberCase.agentVersion, notNumberCase.supportedVersion))
 	})
 	t.Run("Uneven-length strings", func(t *testing.T) {
-		errorLog := log.NewMockLog()
+		errorLog := logMocks.NewMockLog()
 		unevenLengthCase := Comparison{"1.4.1.2.4.1", "3.0.0.0"}
 		assert.False(t, isAgentVersionGreaterThanSupportedVersion(errorLog, unevenLengthCase.agentVersion, unevenLengthCase.supportedVersion))
 	})
 	t.Run("Invalid Version Numbers", func(t *testing.T) {
-		errorLog := log.NewMockLog()
+		errorLog := logMocks.NewMockLog()
 		invalidVersionNumberCases := []Comparison{
 			{"", "3.0.0.0"},
 			{"3.0.0.0", ""},

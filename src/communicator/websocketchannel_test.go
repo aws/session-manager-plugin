@@ -26,14 +26,14 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/signer/v4"
-	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
 
 var (
-	mockLogger          = log.NewMockLog()
+	mockLogger          = logMocks.NewMockLog()
 	defaultChannelToken = "channelToken"
 	defaultStreamUrl    = "streamUrl"
 	defaultError        = errors.New("Default Error")
@@ -71,7 +71,7 @@ var upgrader = websocket.Upgrader{
 // handlerToBeTested echos all incoming input from a websocket connection back to the client while
 // adding the word "echo".
 func handlerToBeTested(w http.ResponseWriter, req *http.Request) {
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 	conn, err := upgrader.Upgrade(w, req, nil)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("cannot upgrade: %v", err), http.StatusInternalServerError)
@@ -159,7 +159,7 @@ func TestOpenCloseWebSocketChannel(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 
 	websocketchannel := WebSocketChannel{
 		Url: u.String(),
@@ -181,7 +181,7 @@ func TestOpenWebSocketChannelWithPresignedURL(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 
 	query := u.Query()
 	query.Set("X-Amz-Signature", "SAMPLE_SIGNATURE")
@@ -207,7 +207,7 @@ func TestOpenWebSocketChannelWithPresignedURL(t *testing.T) {
 
 func TestOpenWebSocketChannelWithInvalidURL(t *testing.T) {
 	t.Log("Starting test: TestOpenWebSocketChannelWithInvalidURL")
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 	websocketchannel := WebSocketChannel{
 		Url:    "invalid_url",
 		Signer: nil,
@@ -223,7 +223,7 @@ func TestReadWriteTextToWebSocketChannel(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 
 	var wg sync.WaitGroup
 	wg.Add(1)
@@ -260,7 +260,7 @@ func TestReadWriteBinaryToWebSocketChannel(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 
 	var wg sync.WaitGroup
 	wg.Add(1)
@@ -297,7 +297,7 @@ func TestMultipleReadWriteWebSocketChannel(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(handlerToBeTested))
 	u, _ := url.Parse(srv.URL)
 	u.Scheme = "ws"
-	var log = log.NewMockLog()
+	var log = logMocks.NewMockLog()
 
 	read1 := make(chan bool)
 	read2 := make(chan bool)

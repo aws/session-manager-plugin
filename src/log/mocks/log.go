@@ -11,13 +11,14 @@
 // either express or implied. See the License for the specific language governing
 // permissions and limitations under the License.
 
-// Package log is used to initialize the logger.
-package log
+// Package mocks contains a mock logger for tests.
+package mocks
 
 import (
 	"errors"
 	"fmt"
 
+	"github.com/aws/session-manager-plugin/src/log"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -62,11 +63,11 @@ func NewMockLogWithContext(ctx string) *Mock {
 	return log
 }
 
-func (_m *Mock) WithContext(context ...string) (contextLogger T) {
+func (_m *Mock) WithContext(context ...string) (contextLogger log.T) {
 	fmt.Print(_m.context)
 	fmt.Printf("WithContext: %v", context)
 	ret := _m.Called(context)
-	return ret.Get(0).(T)
+	return ret.Get(0).(log.T)
 }
 
 // Tracef mocks the Tracef function.

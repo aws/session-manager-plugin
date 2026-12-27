@@ -31,6 +31,7 @@ import (
 	"github.com/aws/session-manager-plugin/src/encryption"
 	"github.com/aws/session-manager-plugin/src/encryption/mocks"
 	"github.com/aws/session-manager-plugin/src/log"
+	logMocks "github.com/aws/session-manager-plugin/src/log/mocks"
 	"github.com/aws/session-manager-plugin/src/message"
 	"github.com/aws/session-manager-plugin/src/version"
 	"github.com/gorilla/websocket"
@@ -42,7 +43,7 @@ import (
 var (
 	outputMessageType                           = message.OutputStreamMessage
 	serializedClientMessages, streamingMessages = getClientAndStreamingMessageList(7)
-	logger                                      = log.NewMockLog()
+	logger                                      = logMocks.NewMockLog()
 	mockWsChannel                               = &communicatorMocks.IWebSocketChannel{}
 	streamUrl                                   = "stream-url"
 	channelToken                                = "channel-token"
@@ -51,7 +52,7 @@ var (
 	kmsKeyId                                    = "some-key-id"
 	instanceId                                  = "some-instance-id"
 	cipherTextKey                               = []byte("cipher-text-key")
-	mockLogger                                  = log.NewMockLog()
+	mockLogger                                  = logMocks.NewMockLog()
 	messageType                                 = message.OutputStreamMessage
 	schemaVersion                               = uint32(1)
 	messageId                                   = "dd01e56b-ff48-483e-a508-b5f073f31b16"
