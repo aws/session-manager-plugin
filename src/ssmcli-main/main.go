@@ -11,6 +11,9 @@
 // either express or implied. See the License for the specific language governing
 // permissions and limitations under the License.
 
+// GOPATH builds otherwise use the pre-Go 1.24 key exchange defaults.
+//go:debug tlsmlkem=1
+
 // Package main represents the entry point of the ssm cli.
 package main
 

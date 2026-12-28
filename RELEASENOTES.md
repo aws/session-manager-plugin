@@ -1,5 +1,6 @@
 Latest
 ================
+- Offer X25519MLKEM768 in TLS handshakes from the plugin and ssmcli. This increases the size of the ClientHello.
 - Validate the session type and local listener from the managed node against the session request
 - Keep newline bytes unchanged in port sessions
 - Fix port forwarding sessions hanging before streams are ready
