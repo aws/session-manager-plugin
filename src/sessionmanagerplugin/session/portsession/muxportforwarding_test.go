@@ -114,6 +114,7 @@ func TestWriteStreamBeforeStreamsInitialized(t *testing.T) {
 
 func TestHandleDataTransferSrcToDst(t *testing.T) {
 	msg := make([]byte, 20)
+	done := make(chan struct{})
 	out, in := net.Pipe()
 	out1, in1 := net.Pipe()
 
@@ -123,16 +124,19 @@ func TestHandleDataTransferSrcToDst(t *testing.T) {
 		in.Close()
 	}()
 	go func() {
+		defer close(done)
 		n, _ := out1.Read(msg)
 		msg = msg[:n]
 	}()
 
 	handleDataTransfer(in1, out)
+	<-done
 	assert.EqualValues(t, outputMessage.Payload, msg)
 }
 
 func TestHandleDataTransferDstToSrc(t *testing.T) {
 	msg := make([]byte, 20)
+	done := make(chan struct{})
 	out, in := net.Pipe()
 	out1, in1 := net.Pipe()
 
@@ -142,10 +146,12 @@ func TestHandleDataTransferDstToSrc(t *testing.T) {
 		in1.Close()
 	}()
 	go func() {
+		defer close(done)
 		n, _ := out.Read(msg)
 		msg = msg[:n]
 	}()
 
 	handleDataTransfer(in, out1)
+	<-done
 	assert.EqualValues(t, outputMessage.Payload, msg)
 }
